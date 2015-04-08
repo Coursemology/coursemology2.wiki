@@ -7,19 +7,22 @@ Experience Points (abbreviated as 'EXP Points', or simply 'EXP') is key to Cours
 - EXP Chronology. Verify that we do not want an Course ID in the table.
 - Confirm SOP for deleted assessments. convert_to_manual_exp by option, and keep Dependent Destroy?
 - Bonus Cut-off times vis-a-vis lesson plan.
-- Talk about un-submission / deletion
-- Manual EXP okay?
-- Verify is_deleted column in Logs. How to log deletions?
- 
-- Need to customise EXP reason.
 
+- Manual EXP okay to just use .new?
+- Verify is_deleted column in Logs. How to log deletions?
+- `has_awardable_exp` vs `has_exp_awardable`
+ 
+- Need to customise EXP reason. Technical possibility?
+- `get_exp_for` naming
 
 EXP-related Development Plan:
 
 ```
-Basic EXP model
-Implement Logging
+Basic EXP model + basic methods
+Implement decorator + basic methods
 Implement course_user .exp & .level
+Implement Logging
+Get Levels to trigger notifications
 Manual EXP interface
 EXP History
 EXP Chronology (after Lesson Plan)
@@ -43,8 +46,12 @@ end
 
 class Assessment::Submission
   has_exp_awardable
+  
+  # define phrasing for exp award
+  def exp_reason
+    "EXP Points for the completion of #{title}"
+  end
 end
-
 ```
 
 - Alternative naming
@@ -60,7 +67,7 @@ set_regular_exp(int)
 set_bonus_exp(int)
 regular_exp=(int) # alias
 bonus_exp=(int) # alias
-exp_source # returns the EXP::Source object
+exp_source # returns the ExpPoints::Source object
 ```
 - Changes will be logged.
 
@@ -72,23 +79,23 @@ exp_awarded
 award_exp(int)
 exp_awarded=(int) # alias
 revoke_exp()
-exp_record # returns the EXP::Record object
+exp_record # returns the ExpPoints::Record object
 exp_reason()
 
 awarded?() # true if exp_awarded is not nil
 convert_to_manual_exp() # in case of deletion.
 ```
 
-- Awarding EXP triggers recalculation of `course_user`'s EXP and level. It will also be logged. Notification to be push on level up.
+- Awarding EXP triggers recalculation of `course_user`'s level, and consequently his/her EXP. It will also be logged. Notification to be push on level up.
 
-`EXP::Source` instances have the following instance methods
+`ExpPoints::Source` instances have the following instance methods
 
 ```ruby
 source_item()
 # Usual accessors
 ```
 
-`EXP::Record` instances have the following instance methods
+`ExpPoints::Record` instances have the following instance methods
 
 ```ruby
 source_item()
@@ -100,6 +107,13 @@ new(string reason, int exp) # use case - manual EXP
 # Usual accessors
 ```
 - We try to expose as little as possible.
+
+
+`ExpPoints::Record` class has the following methods:
+
+```ruby
+get_exp_for(CourseUser)
+```
 
 Sample Execution:
 
@@ -143,14 +157,13 @@ The ER diagram is as follows:
 
 Notes on Schema
 
-- EXP::Source functions as no more than a centralised place to store EXP-related fields. It has very little logic and follows the decorator design pattern to augment items that act_as_exp_sources
-- EXP::Records is really independent of EXP::Sources. To avoid cyclic dependencies, there is no direct link between the tables.
+- ExpPoints::Source functions as no more than a centralised place to store EXP-related fields. It has very little logic and follows the decorator design pattern to augment items that act_as_exp_sources
+- ExpPoints::Records is really independent of ExpPoints::Source. To avoid cyclic dependencies, there is no direct link between the tables.
 
 
 ************************************
 
 ## Use Cases and Design Decisions
-
 
 
 #### Bonus EXP
@@ -181,11 +194,11 @@ I suggest 1. Open for debate please.
 
 #### Manually Awarded EXP
 
-As EXP are either linked to an EXP source, or awarded 'manually' without reference to an item that `has_exp_awardable` (i.e. no third possibility), it was decided that the EXP Records table should have a column `reason` which states the reason why the EXP was awarded. Either one of the `reason` column or the `source_type` and `source_id` columns will be empty.
+As EXP are either linked to an EXP source, or awarded 'manually' without reference to an item that `has_exp_awardable` (i.e. no third possibility), it was decided that the EXP Records table should have a column `reason` which states the reason why the EXP was awarded, instead of having it in a separate table. Either one of the `reason` column or the `source_type` and `source_id` columns will be empty.
 
 ```ruby
 reason_str = 'You did well!'
-manual_exp = EXP::Record.new(reason: reason_str, exp: 400)
+manual_exp = ExpPoints::Record.new(reason: reason_str, exp: 400)
 manual_exp.save
 
 manual_exp.set_reason('Actually, I just felt good (:')
@@ -193,7 +206,8 @@ manual_exp.award_exp(500)
 ```
 
 #### Negative / Extra EXP
-There is a possibility that we might want to award demerit EXP, for example, in the case of plagiarism. Likewise, it is reasonable that we might want to award more EXP than the standard total EXP to reward special effort. Individual modules should validate and confirm with the user if the user decides to award EXP that is outside the usual range.
+
+There is a possibility that we might want to award demerit EXP, for example, in the case of plagiarism. Likewise, it is reasonable that we might want to award more EXP than the standard total EXP to reward special effort. It will be the responsibility of individual modules validate / restrict the EXP awardable range. If the user awards an atypical value, s/he should be prompted to confirm.
 
 #### Skills Tree Tagging
 
@@ -213,7 +227,7 @@ student_trigo_completion_percent = 100 * student_trigo_total / trigo_total
 
 #### Un-submission / Deletion of Source Items
 
-- Once a item that `has_exp_awardable` is created, its EXP::Record is created with `awarded_exp` assigned as `nil`. A numerical value is assigned only upon grading. This preserves program integrity as the error more like to happen will be a value mis-assignment rather than a missing object.
+- Once a item that `has_exp_awardable` is created, its ExpPoints::Record is created with `awarded_exp` assigned as `nil`. A numerical value is assigned only upon grading. This preserves program integrity as the error more like to happen will be a value mis-assignment rather than a missing object.
 - When a mission is unsubmitted, reset `awarded_exp` to `nil`.
 - Dilemma: students work hard to gain EXP and level up. This effort is negated if we retract EXP when the item that `has_exp_awardable` is deleted. Furthermore, there might be a decrease in levels across the board. However, it is programatically simpler to delete the EXP record of the  deleted item.
 - Suggestion. Do a dependent: :destroy, but write a function `convert_to_manual_exp`
@@ -222,6 +236,12 @@ student_trigo_completion_percent = 100 * student_trigo_total / trigo_total
 Each time EXP Records for Course-User is modified, the Course-User's total EXP and Level is recalculated and cached:
 
 ```ruby
+class CourseUser
+  def exp
+    ExpPoints::Records.get_exp_for(self)
+  end
+end
+
 @course_user.exp()
 @coures_user.level()
 ```
@@ -232,7 +252,7 @@ For pages like tutor summary, average EXP of a group is easily calculated.
 The EXP Chronology is a view that details all the possible sources of EXP and calculates a cumulative total so that the course instructors can easily set Levels.
 
 ```ruby
-course_exp_sources = EXP::Source.select { |x| x.source_item.owner_course == @course }
+course_exp_sources = ExpPoints::Source.select { |x| x.source_item.owner_course == @course }
 course_exp_sources.each { |x| puts x.total_exp }
 ```
 
@@ -240,18 +260,18 @@ course_exp_sources.each { |x| puts x.total_exp }
 Users are allowed to manually adjust EXP records on a course-student's EXP History page. 
 
 ```ruby
-EXP::Record.filter_by(@course_user).each do |x|
+ExpPoints::Record.filter_by(@course_user).each do |x|
   puts x.reason
   puts x.exp_awarded  
 end
 ```
 
 #### Keeping Logs
-To keep an audit trail, all changes to EXP Sources and Records are logged in the EXP::SourceLogs and EXP::RecordLogs tables.
+To keep an audit trail, all changes to EXP Sources and Records are logged in the ExpPoints::SourceLogs and ExpPoints::RecordLogs tables.
 
 
 #### Why not use EXP transactions?
-This optioned was considered, but we decided it was perhaps more error-prone.
+This option was considered, but we decided it was perhaps more error-prone.
 
 ************************************
 
