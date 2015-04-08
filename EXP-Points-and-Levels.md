@@ -67,7 +67,7 @@ set_regular_exp(int)
 set_bonus_exp(int)
 regular_exp=(int) # alias
 bonus_exp=(int) # alias
-exp_source # returns the ExpSource object
+exp_source # returns the Course::ExpSource object
 ```
 - Changes will be logged.
 
@@ -79,7 +79,7 @@ exp_awarded
 award_exp(int)
 exp_awarded=(int) # alias
 revoke_exp()
-exp_record # returns the ExpRecord object
+exp_record # returns the Course::ExpRecord object
 exp_reason()
 
 awarded?() # true if exp_awarded is not nil
@@ -88,14 +88,14 @@ convert_to_manual_exp() # in case of deletion.
 
 - Awarding EXP triggers recalculation of `course_user`'s level, and consequently his/her EXP. It will also be logged. Notification to be push on level up.
 
-`ExpSource` instances have the following instance methods
+`Course::ExpSource` instances have the following instance methods
 
 ```ruby
 source_item()
 # Usual accessors
 ```
 
-`ExpRecord` instances have the following instance methods
+`Course::ExpRecord` instances have the following instance methods
 
 ```ruby
 source_item()
@@ -109,7 +109,7 @@ new(string reason, int exp) # use case - manual EXP
 - We try to expose as little as possible.
 
 
-`ExpRecord` class has the following methods:
+`Course::ExpRecord` class has the following methods:
 
 ```ruby
 get_exp_for(CourseUser)
@@ -157,8 +157,8 @@ The ER diagram is as follows:
 
 Notes on Schema
 
-- `ExpSource` functions as no more than a centralised place to store EXP-related fields. It has very little logic and follows the decorator design pattern to augment items that `act_as_exp_sources`
-- `ExpRecords` is really independent of ExpSource. To avoid cyclic dependencies, there is no direct link between the tables.
+- `Course::ExpSource` functions as no more than a centralised place to store EXP-related fields. It has very little logic and follows the decorator design pattern to augment items that `act_as_exp_sources`
+- `Course::ExpRecords` is really independent of `Course::ExpSource`. To avoid cyclic dependencies, there is no direct link between the tables.
 
 
 ************************************
@@ -198,7 +198,7 @@ As EXP are either linked to an EXP source, or awarded 'manually' without referen
 
 ```ruby
 reason_str = 'You did well!'
-manual_exp = ExpRecord.new(reason: reason_str, exp: 400)
+manual_exp = Course::ExpRecord.new(reason: reason_str, exp: 400)
 manual_exp.save
 
 manual_exp.set_reason('Actually, I just felt good (:')
@@ -227,7 +227,7 @@ student_trigo_completion_percent = 100 * student_trigo_total / trigo_total
 
 #### Un-submission / Deletion of Source Items
 
-- Once a item that `has_exp_awardable` is created, its ExpRecord is created with `awarded_exp` assigned as `nil`. A numerical value is assigned only upon grading. This preserves program integrity as the error more like to happen will be a value mis-assignment rather than a missing object.
+- Once a item that `has_exp_awardable` is created, its Course::ExpRecord is created with `awarded_exp` assigned as `nil`. A numerical value is assigned only upon grading. This preserves program integrity as the error more like to happen will be a value mis-assignment rather than a missing object.
 - When a mission is unsubmitted, reset `awarded_exp` to `nil`.
 - Dilemma: students work hard to gain EXP and level up. This effort is negated if we retract EXP when the item that `has_exp_awardable` is deleted. Furthermore, there might be a decrease in levels across the board. However, it is programatically simpler to delete the EXP record of the  deleted item.
 - Suggestion. Do a dependent: :destroy, but write a function `convert_to_manual_exp`
@@ -238,7 +238,7 @@ Each time EXP Records for Course-User is modified, the Course-User's total EXP a
 ```ruby
 class CourseUser
   def exp
-    ExpRecords.get_exp_for(self)
+    Course::ExpRecords.get_exp_for(self)
   end
 end
 
@@ -252,7 +252,7 @@ For pages like tutor summary, average EXP of a group is easily calculated.
 The EXP Chronology is a view that details all the possible sources of EXP and calculates a cumulative total so that the course instructors can easily set Levels.
 
 ```ruby
-course_exp_sources = ExpSource.select { |x| x.source_item.owner_course == @course }
+course_exp_sources = Course::ExpSource.select { |x| x.source_item.owner_course == @course }
 course_exp_sources.each { |x| puts x.total_exp }
 ```
 
@@ -260,14 +260,14 @@ course_exp_sources.each { |x| puts x.total_exp }
 Users are allowed to manually adjust EXP records on a course-student's EXP History page. 
 
 ```ruby
-ExpRecord.filter_by(@course_user).each do |x|
+Course::ExpRecord.filter_by(@course_user).each do |x|
   puts x.reason
   puts x.exp_awarded  
 end
 ```
 
 #### Keeping Logs
-To keep an audit trail, all changes to EXP Sources and Records are logged in the ExpSourceLogs and ExpRecordLogs tables.
+To keep an audit trail, all changes to EXP Sources and Records are logged in the Course::ExpSourceLogs and Course::ExpRecordLogs tables.
 
 
 #### Why not use EXP transactions?
