@@ -3,29 +3,29 @@ Experience Points (abbreviated as 'EXP Points', or simply 'EXP') is key to Cours
 
 ***
 
-## TODO
-- EXP Chronology. Verify that we do not want an Course ID in the table.
-- Confirm SOP for deleted assessments. convert_to_manual_exp by option, and keep Dependent Destroy?
-- Bonus Cut-off times vis-a-vis lesson plan.
+## TODO / Development
 
-- Manual EXP okay to just use .new?
-- Verify is_deleted column in Logs. How to log deletions?
-- `has_awardable_exp` vs `has_exp_awardable`
- 
 - Need to customise EXP reason. Technical possibility?
-- `get_exp_for` naming
+- For un-submission, better to store a status rather than a 'nil' status?
+- Use acts_as gem? It does delegation automatically.
 
 EXP-related Development Plan:
 
 ```
-Basic EXP model + basic methods
-Implement decorator + basic methods
+Basic Course::LessonPlanItem model + basic methods
+Basic Course::ExpRecords model + basic methods
+Implement Course.exp_sources, CourseUser.exp_records
 Implement course_user .exp & .level
-Implement Logging
-Get Levels to trigger notifications
+Implement decorator + delegation
+
+Implement .reason
 Manual EXP interface
 EXP History
-EXP Chronology (after Lesson Plan)
+EXP Chronology
+
+Get Levels to trigger notifications (wait for notifications to be merged)
+Implement .duplicate() method (after duplication module merged)
+Implement convert_to_manual_exp (whenever the need arises)
 ```
 
 *****
@@ -37,7 +37,7 @@ Declare decorators as follows:
 
 ```ruby
 class Assessment::Assessment
-  acts_as_exp_source
+  acts_as_lesson_plan_item
 end
 
 class Assessment::Training
@@ -45,7 +45,7 @@ class Assessment::Training
 end
 
 class Assessment::Submission
-  has_exp_awardable
+  acts_as_exp_record
   
   # define phrasing for exp award
   def exp_reason
@@ -54,30 +54,26 @@ class Assessment::Submission
 end
 ```
 
-- Alternative naming
-	- has_awardable_exp, has_gainable_exp, has_exp_reward, acts_as_rewardable
+- Alternative naming considered: has_exp_awardable, has_awardable_exp, has_gainable_exp, has_exp_reward, acts_as_rewardable
 
-`acts_as_exp_source` adds the following properties / methods
+`acts_as_lesson_plan_item` adds the following EXP-related properties / methods
 
 ```ruby
-regular_exp
-bonus_exp
+base_exp
+time_bonus_exp
+extra_bonus_exp
 total_exp()
-set_regular_exp(int)
-set_bonus_exp(int)
-regular_exp=(int) # alias
-bonus_exp=(int) # alias
-exp_source # returns the Course::ExpSource object
+time_bonus_cutoff
+
+exp_source # possibly an alias, returns the Course::LessonPlanItem object
 ```
-- Changes will be logged.
+- Changes will be logged onSave.
 
 
-`has_exp_awardable` adds the following  properties / methods
+`acts_as_exp_record` adds the following  properties / methods
 
 ```ruby
 exp_awarded
-award_exp(int)
-exp_awarded=(int) # alias
 revoke_exp()
 exp_record # returns the Course::ExpRecord object
 exp_reason()
@@ -86,9 +82,11 @@ awarded?() # true if exp_awarded is not nil
 convert_to_manual_exp() # in case of deletion.
 ```
 
-- Awarding EXP triggers recalculation of `course_user`'s level, and consequently his/her EXP. It will also be logged. Notification to be push on level up.
+- modification of exp_awarded triggers recalculation of `course_user`'s level, and consequently his/her EXP. Notification to be push on level up.
+- Changes will be logged onSave.
 
-`Course::ExpSource` instances have the following instance methods
+
+`Course::LessonPlanItem` instances have the following instance methods
 
 ```ruby
 source_item()
@@ -99,42 +97,30 @@ source_item()
 
 ```ruby
 source_item()
-award_exp(int) # use case - EXP history
-exp_awarded=(int) # alias
-set_reason(string) # use case - manual EXP, EXP history
-reason=(string) #alias
+exp_awarded
+reason
 new(string reason, int exp) # use case - manual EXP
 # Usual accessors
 ```
 - We try to expose as little as possible.
 
-
-`Course::ExpRecord` class has the following methods:
-
-```ruby
-get_exp_for(CourseUser)
-```
-
 Sample Execution:
 
 ```ruby
 @training = Assessment::Training.new
-@training.set_regular_exp(200)
-@training.set_bonus_exp(100)
-puts @training.regular_exp # 200
-puts @training.bonus_exp # 100
-@training.regular_exp = 300 # alias
-@training.bonus_exp = 300 # alias
+@training.base_exp = 200
+@training.time_bonus_exp = 100
+@training.extra_bonus_exp = 0
+puts @training.total_exp # => 300
 
 @training_submission = Assessment::Submission.new
 puts @training_submission.exp_awarded # nil
-@training_submission.award_exp(250)
-puts @training_submission.exp_awarded # 250
+@training_submission.exp_awarded = 250
 @training_submission.revoke_exp() # unsubmit training
 puts @training_submission.exp_awarded # nil
-@training_submission.exp_awarded = 0 # alias
 
-puts @training_submission.exp_record.reason  # EXP for completion of "Training 7: Trigonometry"
+puts @training_submission.exp_record.reason  
+# => EXP for completion of "Training 7: Trigonometry"
 puts @training_submission.exp_reason # alias
 ```
 
@@ -157,52 +143,76 @@ The ER diagram is as follows:
 
 Notes on Schema
 
-- `Course::ExpSource` functions as no more than a centralised place to store EXP-related fields. It has very little logic and follows the decorator design pattern to augment items that `act_as_exp_sources`
-- `Course::ExpRecords` is really independent of `Course::ExpSource`. To avoid cyclic dependencies, there is no direct link between the tables.
+- **Terminology.** Assessments and Surveys etc follow an abstraction occurrence pattern. For example, a Survey is an abstraction and contains only questions, while the occurrence is a Survey *Submission* , which is a submission by a respondent with his / her answers. We shall call the Survey an *EXP Source*, while its corresponding submission an *EXP Record*.
+
+- To avoid cyclic dependencies, there is no direct link between the tables; `Course::ExpRecords` is really independent of `Course::LessonPlanItem`. 
 
 
 ************************************
 
 ## Use Cases and Design Decisions
 
+#### EXP Chronology
+The EXP Chronology is a view that details all the possible sources of EXP and calculates a cumulative total so that the course instructors can easily set Levels.
+
+```ruby
+@course.exp_sources.each { |x| puts x.total_exp }
+```
+
+#### EXP History
+Users are allowed to manually adjust EXP records on a course-student's EXP History page. 
+
+```ruby
+@course_user.exp_records.each do
+  puts x.reason
+  puts x.exp_awarded
+end
+```
 
 #### Bonus EXP
 
-To encourage student to complete assignments and tasks in a timely manner, some modules should be able to award "bonus EXP". For example, missions, training and surveys. The final decision was to have EXP Sources have two columns to record EXP -- one for regular EXP and one for bonus EXP. EXP Records would only have one column for EXP.
+To encourage student to complete assignments and tasks in a timely manner, some modules should be able to award "bonus EXP". For example, missions, training and surveys. Additionally, courses like NUS's CS2020 prefer an extra "bonus EXP" that is semantically different from the time-based bonus and base EXP. The final decision was to have EXP Sources have three columns to record EXP -- one for the regular/base EXP, one for time bonus EXP and one for extra bonus EXP. EXP Records would only have one column for EXP.
 
-A proposed alternative was to have regular and bonus EXP as separate EXP Records. This design anticipates the possible situation where there might be more than two components to the total EXP and eschews the unnecessary field for EXP-awarding modules that do not award bonus EXP. However, it was abandoned because the resulting architecture would be overly complicated for the foreseeable use cases. The chosen design is easy to understand and consequently easy to modify should the need to accommodate more EXP components arise.
+A proposed alternative was to have base and bonus EXPs as separate EXP Sources rows. This design anticipates the possible situation where there might be more than three components to the total EXP and eschews the unnecessary field for EXP-awarding modules that do not award all three EXP types. However, it was abandoned because the resulting architecture would be overly complicated for the foreseeable use cases. The chosen design is easy to understand and consequently easy to modify should the need to accommodate more EXP components arise.
 
-We do not differentiate regular and bonus EXP for EXP Records as there is not strong case to do so.
+We do not differentiate base and bonus EXPs for EXP Records as there is not strong case to do so.
 
 
-#### Bonus Cut-off Date/Time
+#### Why not have an independent ExpSources model?
 In Coursemology v1, the bonus cut-off time was stored with the bonus EXP. For v2, we are intending to store the open and close times with the Lesson Plan module.
+	
+It was originally proposed that details of EXP sources should be stored in a table by itself. On 10 April 2015, it was decided that these details should be stored together with the start and end dates in `Course::LessonPlanItem`. This was because the bonus EXP was implicitly coupled with the cutoff date and the original proposal gave rise to a dilemma on where to store this bonus EXP cutoff date:
 
+1. Store it with bonus EXP in the EXP Sources table, since they were implicitly coupled.
+2. Store it in Lesson Plan alongside open/close timings, since we would like to centralise the timings there.
+3. Store it as an attribute of trainings or other modules that used a bonus EXP, since it would not apply to all modules.
 
-(Proposal) 
+In whichever of this cases, to generate the EXP Chronology, a join between 
 
-It is tempting to use 'close' time field in the lesson plan to store the bonus cutoff time since the critical use of bonus EXP is to do time-based EXP awarding for auto graded assignments, and trainings do not have a closing time. However, the 'close' time of a item is semantically different from its 'bonus cutoff' time. One possible place we might run into trouble is the Contest Voting Surveys where we want to limit the voting period, but also incentivise voters to vote early.
+- LessonPlan table (for its assessment start date)
+- (polymorphic) ExpSourceItem (e.g. Assessment; for title etc) table, and 
+- ExpSource table
 
-There are a few options:
+would be impossible since both the LessonPlan-ExpSourceItem and ExpSource-ExpSourceItem relationships would be polymorphic.
 
-1. Store it with bonus EXP
-2. Add 'bonus cutoff' column to Lesson Plan alongside open/close timings
-3. Store it as an attribute of trainings.
+It was finally decided that the nature of EXP and the Dates were similar in that, in order to avoid complicated meta-programming, we would like to both:
 
-I suggest 1. Open for debate please.
+- Centrally list the items that should appear in the Lesson Plan, and
+- Centrally list the items that potentially award EXP, for easy generation of the EXP Chronology
+
 
 
 #### Manually Awarded EXP
 
-As EXP are either linked to an EXP source, or awarded 'manually' without reference to an item that `has_exp_awardable` (i.e. no third possibility), it was decided that the EXP Records table should have a column `reason` which states the reason why the EXP was awarded, instead of having it in a separate table. Either one of the `reason` column or the `source_type` and `source_id` columns will be empty.
+As EXP are either linked to an EXP source, or awarded 'manually' without reference to an item that `acts_as_lesson_plan_item` (i.e. there is no third possibility), it was decided that the EXP Records table should have a column `reason` which states the reason why the EXP was awarded, instead of having it in a separate table. Either the `reason` column or both the `source_type` and `source_id` columns will be empty, but not both or neither.
 
 ```ruby
 reason_str = 'You did well!'
 manual_exp = Course::ExpRecord.new(reason: reason_str, exp: 400)
 manual_exp.save
 
-manual_exp.set_reason('Actually, I just felt good (:')
-manual_exp.award_exp(500)
+manual_exp.reason = 'Actually, I just felt good (:'
+manual_exp.exp_awarded = 500
 ```
 
 #### Negative / Extra EXP
@@ -214,7 +224,7 @@ There is a possibility that we might want to award demerit EXP, for example, in 
 Assignments might be tagged with one or more topics/skills. The tagging view show the proportion of EXP attained out of the total attainable for that topic.
 
 ```ruby
-trigo_assignemnts = @course.assessment.by_topic('trigonometry')
+trigo_assignemnts = @course.assessments.by_topic('trigonometry')
 trigo_allocated_scores = trigo_assignemnts.map { |x| x.total_exp }
 trigo_total = trigo_allocated_scores.inject(:+)
 
@@ -227,10 +237,10 @@ student_trigo_completion_percent = 100 * student_trigo_total / trigo_total
 
 #### Un-submission / Deletion of Source Items
 
-- Once a item that `has_exp_awardable` is created, its Course::ExpRecord is created with `awarded_exp` assigned as `nil`. A numerical value is assigned only upon grading. This preserves program integrity as the error more like to happen will be a value mis-assignment rather than a missing object.
+- Once a item that `acts_as_exp_record` is created, its `Course::ExpRecord` instance is created with `awarded_exp` assigned as `nil`. A numerical value is assigned only upon grading. This preserves program integrity as the error more like to happen will be a value mis-assignment rather than a missing object.
 - When a mission is unsubmitted, reset `awarded_exp` to `nil`.
-- Dilemma: students work hard to gain EXP and level up. This effort is negated if we retract EXP when the item that `has_exp_awardable` is deleted. Furthermore, there might be a decrease in levels across the board. However, it is programatically simpler to delete the EXP record of the  deleted item.
-- Suggestion. Do a dependent: :destroy, but write a function `convert_to_manual_exp`
+- Dilemma: students work hard to gain EXP and level up. This effort is negated if we retract EXP when the item that `acts_as_exp_record` is deleted. Furthermore, there might be a decrease in levels across the board. However, it is programatically simpler to delete the EXP record of the  deleted item.
+- Suggestion. Do a `dependent: :destroy`, but write a function `convert_to_manual_exp`
 
 #### Student / Group EXP and level
 Each time EXP Records for Course-User is modified, the Course-User's total EXP and Level is recalculated and cached:
@@ -238,7 +248,7 @@ Each time EXP Records for Course-User is modified, the Course-User's total EXP a
 ```ruby
 class CourseUser
   def exp
-    Course::ExpRecords.get_exp_for(self)
+    self.exp_records.map{ |x| x.exp_awarded }.inject(:+)
   end
 end
 
@@ -248,30 +258,35 @@ end
 
 For pages like tutor summary, average EXP of a group is easily calculated.
 
-#### EXP Chronology
-The EXP Chronology is a view that details all the possible sources of EXP and calculates a cumulative total so that the course instructors can easily set Levels.
 
-```ruby
-course_exp_sources = Course::ExpSource.select { |x| x.source_item.owner_course == @course }
-course_exp_sources.each { |x| puts x.total_exp }
-```
 
-#### EXP History
-Users are allowed to manually adjust EXP records on a course-student's EXP History page. 
 
-```ruby
-Course::ExpRecord.filter_by(@course_user).each do |x|
-  puts x.reason
-  puts x.exp_awarded  
-end
-```
+#### Duplication Framework
+
+- There is no obvious business case to duplicate `Course::ExpRecords` entries.
+- All `Course::LessonPlanItem` entries should be duplicated if we are duplicating a whole course.
+- There is no obvious business case to manually select `Course::LessonPlanItem` entries for duplication. The EXP source item should be available for (de)selection instead. `Course::LessonPlanItem` entries will be recursively duplicated as required.
+
 
 #### Keeping Logs
-To keep an audit trail, all changes to EXP Sources and Records are logged in the Course::ExpSourceLogs and Course::ExpRecordLogs tables.
+To keep an audit trail, all changes to EXP Sources and Records will be logged. A gem will be used for this later on.
+
+#### Reason / i18n
+
+**Issue**
+
+For each non-manual EXP Source class, we would like to specify a format for the exp_reason string, e.g.
+
+```ruby
+"EXP awarded for the completion of #{title}"
+```
+	
+However, we also need to ensure that it is internationalisable. How do we go about storing this?
+
 
 
 #### Why not use EXP transactions?
-This option was considered, but we decided it was perhaps more error-prone.
+We considered using transactions, but we decided it was perhaps more error-prone.
 
 ************************************
 
