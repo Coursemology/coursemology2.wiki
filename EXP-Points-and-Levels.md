@@ -14,11 +14,14 @@ EXP-related Development Plan:
 ```
 Basic Course::LessonPlanItem model + basic methods
 Basic Course::ExpRecords model + basic methods
-Implement Course.exp_sources, CourseUser.exp_records
-Implement course_user .exp & .level
 Implement decorator + delegation
 
+Implement Course.exp_sources, CourseUser.exp_records
+Implement course_user .exp & .level
+
+
 Implement .reason
+Levels View
 Manual EXP interface
 EXP History
 EXP Chronology
@@ -193,7 +196,7 @@ In whichever of this cases, to generate the EXP Chronology, a join between
 - (polymorphic) ExpSourceItem (e.g. Assessment; for title etc) table, and 
 - ExpSource table
 
-would be impossible since both the LessonPlan-ExpSourceItem and ExpSource-ExpSourceItem relationships would be polymorphic.
+would be impossible since both the LessonPlan-ExpSourceItem and ExpSource-ExpSourceItem relationships would be polymorphic. This leads to a n+1 problem.
 
 It was finally decided that the nature of EXP and the Dates were similar in that, in order to avoid complicated meta-programming, we would like to both:
 
@@ -290,4 +293,46 @@ We considered using transactions, but we decided it was perhaps more error-prone
 
 ************************************
 
-## Level Model
+# Level Model
+
+Usage:
+
+```ruby
+@course_user.level # Level Number
+# => 22
+```
+### Model Description
+
+A list of `exp_threshold`s is maintained for each `Course`.
+
+- Once a `course_user`'s EXP *equals* or exceeds an `exp_threshold`, s/he is considered to have crossed that threshold. A `course_user`'s level number is the total number of thresholds of the course crossed.
+- `course_user`s start with 0 EXP. If a `course_user`'s EXP is less than or equal to 0, his/her Level is zero. It is enforced that `exp_threshold`s are strictly greater than 0, so that `course_user`s always start at Level 0.
+
+### Design Decisions
+
+
+#### Maintaining Integrity
+These are other possible implementations:
+
+1. We could store both the upper and lower bound of each level 
+2. We could store the level number together with its threshold
+
+The main challenge is to maintain data integrity and consistency:
+
+- For (1), a total ordering is not always possible and validation has to be done to prevent overlapping ranges.
+- For (2), assuming that only the upper bound of a level is stored, it is possible to, let's say, have Level 5 be 200 EXP and Level 6 pegged at 150 EXP. Again, validation has to be done to prevent this.
+
+The current implementation was chosen for its simplicity. It was decided that we should should store only the level thresholds for these reasons:
+
+- Storing only one bound ensures that we can always rank the levels.
+- Not storing the level number with the threshold removes the need to ensure consistency between them. We can implicitly deduce the level number.
+- There is no serious performance difference. In both the current implementation and (2) we have to iterate through the list to deduce the level of the `course_user`. For the "Edit Levels" view, we have to sort the rows in both cases also. Performance might be optimisable through caching.
+
+To prevent confusion, the user's experience for "Edit Levels" view has to be well managed. Suggestions:
+
+- Rigorous validation and informative feedback
+- Animation / undo button
+- Slider view
+
+#### Naming Levels
+There was a suggestion that a levels could have names. Since levels have an implicit ranking, names augment rather than replace level numberings. They can be added later as required.
