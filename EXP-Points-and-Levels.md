@@ -12,13 +12,14 @@ Experience Points (abbreviated as 'EXP Points', or simply 'EXP') is key to Cours
 EXP-related Development Plan:
 
 ```
-Basic Course::LessonPlanItem model + basic methods
-Basic Course::ExpRecords model + basic methods
+Basic Course::Level model
+Basic Course::LessonPlanItem model 
+Basic Course::ExpRecords model 
+Implement course_user .exp_points
+
 Implement decorator + delegation
-
-Implement Course.exp_sources, CourseUser.exp_records
-Implement course_user .exp & .level
-
+Implement course_user .level
+Implement Course.exp_sources
 
 Implement .reason
 Levels View
@@ -65,10 +66,11 @@ end
 base_exp
 time_bonus_exp
 extra_bonus_exp
-total_exp()
 time_bonus_cutoff
 
-exp_source # possibly an alias, returns the Course::LessonPlanItem object
+total_exp()
+
+exp_source # alias to 'specific', returns the Course::LessonPlanItem object
 ```
 - Changes will be logged onSave.
 
@@ -77,10 +79,11 @@ exp_source # possibly an alias, returns the Course::LessonPlanItem object
 
 ```ruby
 exp_awarded
-revoke_exp()
+
 exp_record # returns the Course::ExpRecord object
 exp_reason()
 
+revoke_exp() # simply zeros the exp.
 awarded?() # true if exp_awarded is not nil
 convert_to_manual_exp() # in case of deletion.
 ```
@@ -196,13 +199,18 @@ In whichever of this cases, to generate the EXP Chronology, a join between
 - (polymorphic) ExpSourceItem (e.g. Assessment; for title etc) table, and 
 - ExpSource table
 
-would be impossible since both the LessonPlan-ExpSourceItem and ExpSource-ExpSourceItem relationships would be polymorphic. This leads to a n+1 problem.
+would be impossible since both the LessonPlan-ExpSourceItem and ExpSource-ExpSourceItem relationships would be polymorphic. This leads to a n+1 query problem.
 
 It was finally decided that the nature of EXP and the Dates were similar in that, in order to avoid complicated meta-programming, we would like to both:
 
 - Centrally list the items that should appear in the Lesson Plan, and
 - Centrally list the items that potentially award EXP, for easy generation of the EXP Chronology
 
+#### Non-EXP-awarding Lesson Plan Items
+
+- These items will be initialised to 0 (zero) for EXP related entries.
+- This renders these items indistinguishable EXP-awarding items that have their EXP entries set to zero. The semantics here is subtle.
+- Should there be a use case to distinguish them within the `LessonPlanItem` model, a `nil` could be used for items which we do not intend to award EXP.
 
 
 #### Manually Awarded EXP
@@ -210,12 +218,13 @@ It was finally decided that the nature of EXP and the Dates were similar in that
 As EXP are either linked to an EXP source, or awarded 'manually' without reference to an item that `acts_as_lesson_plan_item` (i.e. there is no third possibility), it was decided that the EXP Records table should have a column `reason` which states the reason why the EXP was awarded, instead of having it in a separate table. Either the `reason` column or both the `source_type` and `source_id` columns will be empty, but not both or neither.
 
 ```ruby
-reason_str = 'You did well!'
-manual_exp = Course::ExpRecord.new(reason: reason_str, exp: 400)
-manual_exp.save
 
-manual_exp.reason = 'Actually, I just felt good (:'
+manual_exp = Course::ExpRecord.new()
+manual_exp.reason = 'You did well!'
 manual_exp.exp_awarded = 500
+manual_exp.course_user = @course_user
+# TODO  set awarder
+manual_exp.save
 ```
 
 #### Negative / Extra EXP
@@ -228,20 +237,16 @@ Assignments might be tagged with one or more topics/skills. The tagging view sho
 
 ```ruby
 trigo_assignemnts = @course.assessments.by_topic('trigonometry')
-trigo_allocated_scores = trigo_assignemnts.map { |x| x.total_exp }
-trigo_total = trigo_allocated_scores.inject(:+)
+trigo_total = trigo_assignemnts..map(&:total_exp).inject(:+)
 
-student_trigo_submissions = @course_user.submissions.by_topic('trigonometry').filter_by_status(:submitted)
-student_trigo_scores = student_trigo_submissions.map { |x| x.exp_awarded }
-student_trigo_total = student_trigo_scores.inject(:+)
+@course_user.submissions.by_topic('trigonometry').filter_by_status(:submitted)
+student_trigo_total = student_trigo_submissions.map(&:exp_awarded ).inject(:+)
 
 student_trigo_completion_percent = 100 * student_trigo_total / trigo_total
 ```
 
 #### Un-submission / Deletion of Source Items
 
-- Once a item that `acts_as_exp_record` is created, its `Course::ExpRecord` instance is created with `awarded_exp` assigned as `nil`. A numerical value is assigned only upon grading. This preserves program integrity as the error more like to happen will be a value mis-assignment rather than a missing object.
-- When a mission is unsubmitted, reset `awarded_exp` to `nil`.
 - Dilemma: students work hard to gain EXP and level up. This effort is negated if we retract EXP when the item that `acts_as_exp_record` is deleted. Furthermore, there might be a decrease in levels across the board. However, it is programatically simpler to delete the EXP record of the  deleted item.
 - Suggestion. Do a `dependent: :destroy`, but write a function `convert_to_manual_exp`
 
@@ -249,13 +254,7 @@ student_trigo_completion_percent = 100 * student_trigo_total / trigo_total
 Each time EXP Records for Course-User is modified, the Course-User's total EXP and Level is recalculated and cached:
 
 ```ruby
-class CourseUser
-  def exp
-    self.exp_records.map{ |x| x.exp_awarded }.inject(:+)
-  end
-end
-
-@course_user.exp()
+@course_user.exp_points()
 @coures_user.level()
 ```
 
@@ -292,7 +291,7 @@ However, we also need to ensure that it is internationalisable. How do we go abo
 We considered using transactions, but we decided it was perhaps more error-prone.
 
 ************************************
-
+************************************
 # Level Model
 
 Usage:
@@ -316,7 +315,7 @@ These are other possible implementations:
 
 1. We could store both the upper and lower bound of each level 
 2. We could store the level number together with its threshold
-
+	
 The main challenge is to maintain data integrity and consistency:
 
 - For (1), a total ordering is not always possible and validation has to be done to prevent overlapping ranges.
