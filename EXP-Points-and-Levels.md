@@ -12,13 +12,16 @@ Experience Points (abbreviated as 'EXP Points', or simply 'EXP') is key to Cours
 EXP-related Development Plan:
 
 ```
-Basic Course::Level model
-Basic Course::LessonPlanItem model 
-Basic Course::ExpRecords model 
-Implement course_user .exp_points
+#  Awaiting PR merge
+Basic Course::Level model #174
+Basic Course::ExpRecords model #173
+    Implement course_user #exp_points #175
+Basic Course::LessonPlanItem model #167
+    Implement acts_as_lesson_plan_item #176
 
-Implement decorator + delegation
-Implement course_user .level
+# TODO
+Implement acts_as_exp_record
+Implement course_user #level
 Implement Course.exp_sources
 
 Implement .reason
@@ -57,8 +60,44 @@ class Assessment::Submission
   end
 end
 ```
+Sample Execution:
+
+```ruby
+@training = Assessment::Training.new
+@training.base_exp = 200
+@training.time_bonus_exp = 100
+@training.extra_bonus_exp = 0
+@training.start_time = Time.now
+@training.bonus_cutoff_time = 7.days.from_now
+@training.end_time = 20.days.from_now
+puts @training.total_exp # => 300
+lesson_plan_entry = @training.acting_as # => #<Course::LessonPlanItem>
+lesson_plan_entry.specific # => #<Assessment::Training>
+
+@training_submission = Assessment::Submission.new
+@parent = @training_submission.assessment
+@training_submission.exp_awarded = @parent.base_exp
+if Time.now > @parent.bonus_cutoff_time
+  @training_submission.exp_awarded += @parent.time_bonus_exp
+end
+
+puts @training_submission.exp_record.reason  
+# => EXP for completion of "Training 7: Trigonometry"
+puts @training_submission.exp_reason # alias
+
+# manual EXP
+manual_exp = Course::ExpRecord.new()
+manual_exp.reason = 'You did well!'
+manual_exp.exp_awarded = 500
+manual_exp.course_user = @course_user
+# TODO  set awarder
+manual_exp.save
+```
+
+
 
 - Alternative naming considered: has_exp_awardable, has_awardable_exp, has_gainable_exp, has_exp_reward, acts_as_rewardable
+- Specialised decorator not necessary for LessonPlanItem yet.
 
 `acts_as_lesson_plan_item` adds the following EXP-related properties / methods
 
@@ -110,25 +149,6 @@ new(string reason, int exp) # use case - manual EXP
 ```
 - We try to expose as little as possible.
 
-Sample Execution:
-
-```ruby
-@training = Assessment::Training.new
-@training.base_exp = 200
-@training.time_bonus_exp = 100
-@training.extra_bonus_exp = 0
-puts @training.total_exp # => 300
-
-@training_submission = Assessment::Submission.new
-puts @training_submission.exp_awarded # nil
-@training_submission.exp_awarded = 250
-@training_submission.revoke_exp() # unsubmit training
-puts @training_submission.exp_awarded # nil
-
-puts @training_submission.exp_record.reason  
-# => EXP for completion of "Training 7: Trigonometry"
-puts @training_submission.exp_reason # alias
-```
 
 	
 ************************************
@@ -151,7 +171,7 @@ Notes on Schema
 
 - **Terminology.** Assessments and Surveys etc follow an abstraction occurrence pattern. For example, a Survey is an abstraction and contains only questions, while the occurrence is a Survey *Submission* , which is a submission by a respondent with his / her answers. We shall call the Survey an *EXP Source*, while its corresponding submission an *EXP Record*.
 
-- To avoid cyclic dependencies, there is no direct link between the tables; `Course::ExpRecords` is really independent of `Course::LessonPlanItem`. 
+- To avoid cyclic dependencies, there is no direct link between the tables; `Course::ExpRecords` is independent of `Course::LessonPlanItem`. 
 
 
 ************************************
@@ -208,7 +228,7 @@ It was finally decided that the nature of EXP and the Dates were similar in that
 
 #### Non-EXP-awarding Lesson Plan Items
 
-- These items will be initialised to 0 (zero) for EXP related entries.
+- These items will be initialised to 0 (zero) for EXP related entries. This is to mitigate errors resulting from arithmetic operations on `nil`.
 - This renders these items indistinguishable EXP-awarding items that have their EXP entries set to zero. The semantics here is subtle.
 - Should there be a use case to distinguish them within the `LessonPlanItem` model, a `nil` could be used for items which we do not intend to award EXP.
 
@@ -216,16 +236,6 @@ It was finally decided that the nature of EXP and the Dates were similar in that
 #### Manually Awarded EXP
 
 As EXP are either linked to an EXP source, or awarded 'manually' without reference to an item that `acts_as_lesson_plan_item` (i.e. there is no third possibility), it was decided that the EXP Records table should have a column `reason` which states the reason why the EXP was awarded, instead of having it in a separate table. Either the `reason` column or both the `source_type` and `source_id` columns will be empty, but not both or neither.
-
-```ruby
-
-manual_exp = Course::ExpRecord.new()
-manual_exp.reason = 'You did well!'
-manual_exp.exp_awarded = 500
-manual_exp.course_user = @course_user
-# TODO  set awarder
-manual_exp.save
-```
 
 #### Negative / Extra EXP
 
@@ -237,10 +247,10 @@ Assignments might be tagged with one or more topics/skills. The tagging view sho
 
 ```ruby
 trigo_assignemnts = @course.assessments.by_topic('trigonometry')
-trigo_total = trigo_assignemnts..map(&:total_exp).inject(:+)
+trigo_total = trigo_assignemnts.map(&:total_exp).inject(:+)
 
 @course_user.submissions.by_topic('trigonometry').filter_by_status(:submitted)
-student_trigo_total = student_trigo_submissions.map(&:exp_awarded ).inject(:+)
+student_trigo_total = student_trigo_submissions.map(&:exp_awarded).inject(:+)
 
 student_trigo_completion_percent = 100 * student_trigo_total / trigo_total
 ```
@@ -248,7 +258,7 @@ student_trigo_completion_percent = 100 * student_trigo_total / trigo_total
 #### Un-submission / Deletion of Source Items
 
 - Dilemma: students work hard to gain EXP and level up. This effort is negated if we retract EXP when the item that `acts_as_exp_record` is deleted. Furthermore, there might be a decrease in levels across the board. However, it is programatically simpler to delete the EXP record of the  deleted item.
-- Suggestion. Do a `dependent: :destroy`, but write a function `convert_to_manual_exp`
+- Suggestion. Do a `dependent: :destroy`, but write a function `convert_to_manual_exp` to leave the option of keeping the EXP available.
 
 #### Student / Group EXP and level
 Each time EXP Records for Course-User is modified, the Course-User's total EXP and Level is recalculated and cached:
@@ -259,8 +269,6 @@ Each time EXP Records for Course-User is modified, the Course-User's total EXP a
 ```
 
 For pages like tutor summary, average EXP of a group is easily calculated.
-
-
 
 
 #### Duplication Framework
