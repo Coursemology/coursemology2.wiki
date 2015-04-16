@@ -16,11 +16,11 @@ EXP-related Development Plan:
 Basic Course::Level model #174
 Basic Course::ExpRecords model #173
     Implement course_user #exp_points #175
+    Implement acts_as_exp_record #177
 Basic Course::LessonPlanItem model #167
     Implement acts_as_lesson_plan_item #176
 
 # TODO
-Implement acts_as_exp_record
 Implement course_user #level
 Implement Course.exp_sources
 
@@ -30,6 +30,7 @@ Manual EXP interface
 EXP History
 EXP Chronology
 
+Once exp_awarded changes, trigger recalculation of Level (after implementing caching)
 Get Levels to trigger notifications (wait for notifications to be merged)
 Implement .duplicate() method (after duplication module merged)
 Implement convert_to_manual_exp (whenever the need arises)
@@ -63,6 +64,7 @@ end
 Sample Execution:
 
 ```ruby
+## Creating Assessment, Surveys etc.
 @training = Assessment::Training.new
 @training.base_exp = 200
 @training.time_bonus_exp = 100
@@ -71,84 +73,48 @@ Sample Execution:
 @training.bonus_cutoff_time = 7.days.from_now
 @training.end_time = 20.days.from_now
 puts @training.total_exp # => 300
+@training.save
 lesson_plan_entry = @training.acting_as # => #<Course::LessonPlanItem>
-lesson_plan_entry.specific # => #<Assessment::Training>
+puts lesson_plan_entry.specific # => #<Assessment::Training>
 
+## Awarding EXP
 @training_submission = Assessment::Submission.new
 @parent = @training_submission.assessment
 @training_submission.exp_awarded = @parent.base_exp
 if Time.now > @parent.bonus_cutoff_time
   @training_submission.exp_awarded += @parent.time_bonus_exp
 end
-
-puts @training_submission.exp_record.reason  
+puts @training_submission.exp_reason()
 # => EXP for completion of "Training 7: Trigonometry"
-puts @training_submission.exp_reason # alias
+puts @training_submission.reason  # => nil
+exp_record = @training_submission.acting_as # => #<Course::ExpRecord>
+puts exp_record.specific # => #<Assessment::Submission>
 
-# manual EXP
+## Un-submission
+@training_submission.exp_awarded = 0 # Remember this!
+
+## Deletion
+training_manual_exp = @training_submission.convert_to_manual_exp
+# then go ahead and delete the training
+puts training_manual_exp.reason
+# => EXP for completion of "Training 7: Trigonometry"
+puts training_manual_exp.acting_as # => nil
+
+## Manual EXP
 manual_exp = Course::ExpRecord.new()
 manual_exp.reason = 'You did well!'
 manual_exp.exp_awarded = 500
 manual_exp.course_user = @course_user
-# TODO  set awarder
+# set awarder?
 manual_exp.save
+
+## Querying course_user's EXP
+puts CourseUser.first.exp_points # => 12930
 ```
-
-
 
 - Alternative naming considered: has_exp_awardable, has_awardable_exp, has_gainable_exp, has_exp_reward, acts_as_rewardable
-- Specialised decorator not necessary for LessonPlanItem yet.
 
-`acts_as_lesson_plan_item` adds the following EXP-related properties / methods
-
-```ruby
-base_exp
-time_bonus_exp
-extra_bonus_exp
-time_bonus_cutoff
-
-total_exp()
-
-exp_source # alias to 'specific', returns the Course::LessonPlanItem object
-```
-- Changes will be logged onSave.
-
-
-`acts_as_exp_record` adds the following  properties / methods
-
-```ruby
-exp_awarded
-
-exp_record # returns the Course::ExpRecord object
-exp_reason()
-
-revoke_exp() # simply zeros the exp.
-awarded?() # true if exp_awarded is not nil
-convert_to_manual_exp() # in case of deletion.
-```
-
-- modification of exp_awarded triggers recalculation of `course_user`'s level, and consequently his/her EXP. Notification to be push on level up.
-- Changes will be logged onSave.
-
-
-`Course::LessonPlanItem` instances have the following instance methods
-
-```ruby
-source_item()
-# Usual accessors
-```
-
-`Course::ExpRecord` instances have the following instance methods
-
-```ruby
-source_item()
-exp_awarded
-reason
-new(string reason, int exp) # use case - manual EXP
-# Usual accessors
-```
-- We try to expose as little as possible.
-
+- modification of `exp_awarded` triggers recalculation of `course_user`'s level, and consequently his/her EXP. Notification to be push on level up.
 
 	
 ************************************
