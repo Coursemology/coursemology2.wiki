@@ -1,4 +1,5 @@
 # File / Image Uploads API
+Coursemology uses carrierwave to handle file/image uploads
 This page shows how to use file/image uploads framework
 
 *****
@@ -31,9 +32,12 @@ end
 
 Final step, in views:
 ```ruby
-simple_form_for @material
+= simple_form_for @material
   = f.input :name
   = f.input :description
   = f.attachments  # This line will let your material's attachments being showed in views
   = f.submit
 ```
+
+
+
