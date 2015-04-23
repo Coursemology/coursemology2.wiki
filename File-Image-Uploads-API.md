@@ -28,3 +28,12 @@ class MaterialsController < ActionController::Base
   end
 end
 ```
+
+Final step, in views:
+```ruby
+simple_form_for @material
+  = f.input :name
+  = f.input :description
+  = f.attachments  # This line will let your material's attachments being showed in views
+  = f.submit
+```
