@@ -24,7 +24,7 @@ class MaterialsController < ActionController::Base
   accepts_attachments
 
   # permits required params in your strong parameters
-  def materail_params
+  def material_params
      params.require(:material).permit(:name, :description, attachments_params)
   end
 end
