@@ -1,3 +1,5 @@
-Welcome to the coursemology2 wiki!
+Welcome to the coursemology2 wiki! 
 
-For those interested, please read the [contributing guidelines](https://github.com/Coursemology/coursemology2/blob/master/CONTRIBUTING.md) before starting.
+Please take a look at the [Getting Started](https://github.com/Coursemology/coursemology2/wiki/Getting-Started-on-Coursemology2!) to understand a little more about Coursemology2. 
+
+Before starting on any development work, please read the [contributing guidelines](https://github.com/Coursemology/coursemology2/blob/master/CONTRIBUTING.md) to understand the conventions adopted by the core team. 
