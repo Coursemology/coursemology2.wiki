@@ -1,7 +1,7 @@
 ## Getting Started
 Welcome to the Coursemology2 wiki! This wiki is intended help contributors get started to contributing on Coursemology. 
 
-Please take a look at the [Getting Started](https://github.com/Coursemology/coursemology2/wiki/Getting-Started-on-Coursemology2!) to understand a little more about Coursemology2. 
+Please take a look at the [Getting Started](https://github.com/Coursemology/coursemology2/wiki/Getting-Started-on-Coursemology2) to understand a little more about Coursemology2. 
 
 ## Contributing Guidelines
 We adopt a [_pull request model_](https://www.atlassian.com/git/tutorials/comparing-workflows/feature-branch-workflow) for Coursemology2. As much as possible, please adhere to the following best practices:
