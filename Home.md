@@ -5,7 +5,6 @@ Please take a look at the [Getting Started](https://github.com/Coursemology/cour
 
 ## Contributing Guidelines
 ### Where do I start?
- - Before starting on any development work, please read the [contributing guidelines](https://github.com/Coursemology/coursemology2/blob/master/CONTRIBUTING.md) to understand the conventions adopted by the team.
  - You can find things to work on in on our [issues page](https://github.com/Coursemology/coursemology2/issues). If you wish to pick up an existing issue, do sound off (as other members might be working on that issue).
  - If you are unsure of your proposed implementation, clarifications can be done there (or by adding a Pull Request for opinions).
 
