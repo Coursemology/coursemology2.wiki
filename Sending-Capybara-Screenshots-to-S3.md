@@ -48,9 +48,9 @@ To give the user access to the bucket, the following policy can be attached dire
 
 The following environment variables must be set in Travis for this to work:
 
-* CAPYBARA_SCREENSHOT_ACCESS_KEY_ID: AWS S3 access key ID allowed to access the S3 bucket where the screenshots will be stored.
-* CAPYBARA_SCREENSHOT_SECRET_ACCESS_KEY: AWS S3 secret access key, used in conjunction with the access key ID to authenticate with S3.
-* CAPYBARA_SCREENSHOT_REGION: AWS S3 region where the bucket is located.
-* CAPYBARA_SCREENSHOT_BUCKET_NAME: Name of the AWS S3 bucket.
+* `CAPYBARA_SCREENSHOT_ACCESS_KEY_ID`: AWS S3 access key ID allowed to access the S3 bucket where the screenshots will be stored.
+* `CAPYBARA_SCREENSHOT_SECRET_ACCESS_KEY`: AWS S3 secret access key, used in conjunction with the access key ID to authenticate with S3.
+* `CAPYBARA_SCREENSHOT_REGION`: AWS S3 region where the bucket is located.
+* `CAPYBARA_SCREENSHOT_BUCKET_NAME`: Name of the AWS S3 bucket.
 
 To preserve the secrecy of these variables, especially the secret access key, [define them in Travis' repository settings](https://docs.travis-ci.com/user/environment-variables/#defining-variables-in-repository-settings).
