@@ -4,7 +4,7 @@ To help with debugging when feature specs fail on Travis but not locally, it can
 
 ## AWS S3 Bucket
 
-Create a separate S3 bucket to hold the screenshots. For convenience, this was setup as a public bucket. This allows a listing of the screenshots to be accessed at the example URL https://s3.<region>.amazonaws.com/<bucket-name>/
+Create a separate S3 bucket to hold the screenshots. For convenience, this was setup as a public bucket. This allows a listing of the screenshots to be accessed at the example URL `https://s3.<region>.amazonaws.com/<bucket-name>/`
 
 The use of a public bucket was deemed acceptable as this code repository is fully open source anyway and the test data from which the screenshots are generated is publicly available in the code.
 
