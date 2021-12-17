@@ -266,3 +266,11 @@ sudo gem install mimemagic
 ```
 
 Check out [this link](https://stackoverflow.com/questions/66823608/cant-install-rails-on-mac-os-catalina) for more information.
+
+#### Conflict in port 5000 usage for Monterey users
+
+Control Center on macOS Monterey is, by default, listening to port 5000 for the new AirPlay functionality. We recommend either switching it off by following the instructions in [this thread](https://developer.apple.com/forums/thread/682332), or changing the default foreman port with something like:
+
+```bash
+PORT=3000 foreman start
+```
