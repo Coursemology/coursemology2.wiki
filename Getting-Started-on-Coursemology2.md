@@ -131,8 +131,9 @@ ruby 3.0.2pxxx (20xx-xx-xx revision xxxxx) [x86_64-darwin20]
 Now, let us install our dependencies:
 
 ```bash
-gem install bundler -v 2.2.22
-bundle install --without ci:production
+gem install bundler:2.2.22
+bundle config set --local without 'ci:production'
+bundle install
 ```
 
 #### Node.js (v14 LTS)
