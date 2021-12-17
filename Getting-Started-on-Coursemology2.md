@@ -28,7 +28,7 @@ git submodule update --init --recursive
 
 Now, we will cover the installations to fulfill the various system requirements.
 
-#### Ruby (>= 2.7.4)
+#### Ruby (>= 3.0.2)
 
 Before we install Ruby, let us install first install Xcode. Surprisingly, Xcode will install a lot of programs needed for Ruby to work.
 
@@ -105,7 +105,7 @@ source ~/.zshrc
 Now, we can finally install Ruby! Do the following:
 
 ```bash
-rbenv install 2.7.4 --verbose
+rbenv install 3.0.2 --verbose
 ```
 
 This command will take 10-15 minutes to complete. The --verbose flag will show you what’s going on so you can be sure it hasn’t gotten stuck.
@@ -113,25 +113,25 @@ This command will take 10-15 minutes to complete. The --verbose flag will show y
 Once installed, you can tell `rbenv` which version to use. You can either set this globally via:
 
 ```bash
-rbenv global 2.7.4
+rbenv global 3.0.2
 ```
 
 Or run this command at the project root, if you have other Ruby projects on your machine that are on different versions:
 
 ```bash
-rbenv local 2.7.4
+rbenv local 3.0.2
 ```
 
 Check that everything has worked by typing `ruby -v`:
 
 ```bash
-ruby 2.7.4pxxx (20xx-xx-xx revision xxxxx) [x86_64-darwin20]
+ruby 3.0.2pxxx (20xx-xx-xx revision xxxxx) [x86_64-darwin20]
 ```
 
 Now, let us install our dependencies:
 
 ```bash
-gem install bundler -v 1.17.3
+gem install bundler -v 2.2.22
 bundle install --without ci:production
 ```
 
