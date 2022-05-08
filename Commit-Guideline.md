@@ -1,4 +1,4 @@
-Note: The following contributing guideline was taken from CVWO guideline created by Zhu Hanming
+Note: The following contributing guideline was taken from CVWO contribution guideline created by Zhu Hanming
 
 # Commit Guidelines
 
