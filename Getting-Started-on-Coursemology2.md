@@ -1,9 +1,9 @@
 # Setting up dev environment
 
-## Contents
+## Table of Contents
 1. [Windows](#Windows)
 2. [Mac](#Mac)
-
+3. [Regressions](#Regressions)
 
 ## Windows
 
@@ -476,7 +476,13 @@ Control Center on macOS Monterey is, by default, listening to port 5000 for the 
 PORT=3000 foreman start
 ```
 
+## Regressions
 
+Here are some known issues, all of which causes are still unknown
+
+1. The app needs to be **restarted** after updating any of the controllers under `app/controllers`
+2. The app needs to be **restarted** after updating any of the view files under `app/views`
+3. The CI test is a little bit flaky with the end to end tests during a PR, specifically `ci/circleci: test`. If the test does not pass just run it again.
 
 
 
