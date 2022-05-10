@@ -32,7 +32,7 @@ Any line of the commit message cannot be longer 100 characters! This allows the 
 
 The footer should contain a closing reference to an issue if any.
 
-Samples: (even more [samples](https://github.com/angular/angular/commits/master))
+Samples: (even more [samples](https://github.com/angular/angular/commits/main))
 
 ```bash
 docs(changelog): update changelog to beta.5
