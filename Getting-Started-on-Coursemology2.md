@@ -29,7 +29,7 @@ git submodule update --init --recursive
 
 ### 3. Setting up Ruby on Rails 
 
-To make sure we have everything necessary for Webpacker support in Rails, we're first going to start by adding the Node.js and Yarn repositories.
+This section is mostly taken from a [guide](https://gorails.com/setup/ubuntu/22.04) made by the people at GoRails. To make sure we have everything necessary for Webpacker support in Rails, we're first going to start by adding the Node.js and Yarn repositories.
 
 ```sh
 sudo apt install curl
