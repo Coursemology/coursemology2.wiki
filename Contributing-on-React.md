@@ -26,6 +26,6 @@ specific pages. When including javascript files in specific pages, use the follo
 `client/app/bundlers/course/lesson_plan.js`
 
 ## Key Issues when Defining Components
-### Redux-form Components
-- See if there are any other components already defined (in `client/app/lib/components/redux-form`), and use those if possible.
+### Components
+- See if there are any other components already defined (in `client/app/lib/components`), and use those if possible.
 - Define validation functions outside of render functions. This prevents a new function being created each time the component is rendered.
