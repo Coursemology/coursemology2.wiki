@@ -533,8 +533,8 @@ PORT=3000 foreman start
 
 ## Regressions
 
-Here are some known issues, all of which causes are still unknown
+Here are some known issues during development, all of which causes are still unknown
 
 1. The app needs to be **restarted** after updating any of the controllers under `app/controllers`
 2. The app needs to be **restarted** after updating any of the view files under `app/views`
-3. The CI test is a little bit flaky with the end to end tests during a PR, specifically `ci/circleci: test`. If the test does not pass just run it again.
+3. The CI test is a little bit flaky with the end to end tests during a PR, specifically `ci/circleci: test`. If any test related to "jobs" does not pass try running it again.
