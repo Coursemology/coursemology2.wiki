@@ -6,6 +6,8 @@ This is a guide for Windows and Mac users on how to set up coursemology on your 
 1. [Windows](#Windows)
 2. [Mac](#Mac)
 3. [Regressions](#Regressions)
+4. [Local Testing](#local-testing)
+5. [Useful Commands](#useful-commands)
 
 
 ## Windows
@@ -538,3 +540,44 @@ Here are some known issues during development, all of which causes are still unk
 1. The app needs to be **restarted** after updating any of the controllers under `app/controllers`
 2. The app needs to be **restarted** after updating any of the view files under `app/views`
 3. The CI test is a little bit flaky with the end to end tests during a PR, specifically `ci/circleci: test`. If any test related to "jobs" does not pass try running it again.
+
+
+## Local Testing
+
+Testing rails (done in parallel):
+```sh
+bundle exec rake parallel:spec
+```
+
+Running rails test on specific file:
+```sh
+bundle exec rspec ./path/to/spec/file
+```
+
+
+Testing frontend (done in `coursemology/client` directory):
+```sh
+yarn test
+```
+
+Testing linting (done in `coursemology/client` directory):
+```sh
+yarn lint
+```
+
+
+## Useful Commands
+
+For startup:
+```sh
+sudo service docker start
+sudo pg_ctlcluster 14 main start
+```
+Keeping Ruby gems updated:
+```sh
+bundle install
+```
+For debugging:
+```sh
+byebug
+```
