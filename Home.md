@@ -12,7 +12,7 @@ Please take a look at the [Getting Started](https://github.com/Coursemology/cour
 We adopt a [_pull request model_](https://www.atlassian.com/git/tutorials/comparing-workflows/feature-branch-workflow) for Coursemology2. Please adhere to the following best practices:
  - Smaller PRs are preferred, for easier reviewing (~3 min, ~300 lines excluding specs)
  - For new features, split into smaller PRs (eg. split via models, controllers and views). You can implement it in logical blocks. State what else is to be done in subsequent pull requests so that the reviewer is aware when reviewing.
- - Follow conventions for [good commits](http://jacopretorius.net/2013/07/whats-in-a-good-commit.html) and [good commit messages](https://robots.thoughtbot.com/5-useful-tips-for-a-better-commit-message). 
+ - Follow [_commit guideline_](https://github.com/Coursemology/coursemology2/wiki/Commit-Guideline). 
  - Fixes to pull requests should be in the original commit (instead of a separate commit).
 
 ## Before you make that Pull Request
