@@ -550,12 +550,11 @@ yarn build:test
 ```
 
 
-Testing rails:
-Normal
+Testing rails (Normal):
 ```sh
 bundle exec rspec
 ```
-Parallel
+Testing rails (Parallel):
 ```sh
 bundle exec rake parallel:spec
 ```
