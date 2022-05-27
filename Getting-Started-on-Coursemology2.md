@@ -544,7 +544,18 @@ Here are some known issues during development, all of which causes are still unk
 
 ## Local Testing
 
-Testing rails (done in parallel):
+Compile assests (done in `coursemology/client` directory):
+```sh
+yarn build:test
+```
+
+
+Testing rails:
+Normal
+```sh
+bundle exec rspec
+```
+Parallel
 ```sh
 bundle exec rake parallel:spec
 ```
