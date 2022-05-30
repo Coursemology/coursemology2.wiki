@@ -188,7 +188,7 @@ CREATE DATABASE benleong WITH OWNER benleong;
 ### 10. Create and seed the database
 
 ```sh
-cd ~/coursemology
+cd ~/coursemology2
 bundle exec rake db:setup
 bundle exec rake coursemology:seed
 RAILS_ENV=test bundle exec rake db:setup
