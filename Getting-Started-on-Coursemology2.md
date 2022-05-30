@@ -9,14 +9,13 @@ This is a guide for Windows and Mac users on how to set up coursemology on your 
 4. [Local Testing](#local-testing)
 5. [Useful Commands](#useful-commands)
 
-
 ## Windows
 
 This is a complete guide for windows setup that can be used independently from the original README in the [coursemology repository](https://github.com/Coursemology/coursemology2).
 
 ### 1. Install Ubuntu
 
-Go to the Microsoft app store and search Ubuntu. Should should be able to easily identify the application **Ubuntu 20.04**. There are also other acceptable ways such as using a VM or dual booting, but it is recommended to use WSL2.
+Go to the Microsoft app store and search Ubuntu. Install the application **Ubuntu 20.04**. There are also other acceptable ways such as using a VM or dual booting, but it is recommended to use WSL2. WSL2 has support for headless Chrome which is needed for some tests, which WSL1 cannot support.
 
 ### 2. Cloning the Repository
 
@@ -73,9 +72,6 @@ Once installed, we use the next command to tell `rbenv` which version to use. We
 rbenv global 3.0.3
 ```
 
-
-
-
 ### 4. Install Node.js
 
 Similar to Ruby, here we are installing `nodenv`, which is a version manager for Node.js
@@ -109,7 +105,6 @@ Appending the follow to your `~/.bashrc`
 echo 'eval "$(nodenv init -)"' >> ~/.bashrc
 source ~/.bashrc
 ```
-
 
 ### 5. Install Yarn
 
@@ -256,8 +251,14 @@ sudo docker run hello-world
 sudo service docker start
 ```
 
+**Note:** If you are using WSL1, you may need to follow [this](https://nickjanetakis.com/blog/setting-up-docker-for-windows-and-wsl-to-work-flawlessly#configure-docker-for-windows) when setting up Docker
 
+### 14. Installing Imagemagick
+Set up ImageMagick, which is used for image processing.
 
+```sh
+sudo apt-get install imagemagick
+```
 
 ## Mac
 
@@ -549,12 +550,7 @@ Compile assests (done in `coursemology/client` directory):
 yarn build:test
 ```
 
-
-Testing rails (Normal):
-```sh
-bundle exec rspec
-```
-Testing rails (Parallel):
+Testing rails (Parallel -- much faster):
 ```sh
 bundle exec rake parallel:spec
 ```
@@ -564,17 +560,16 @@ Running rails test on specific file:
 bundle exec rspec ./path/to/spec/file
 ```
 
-
 Testing frontend (done in `coursemology/client` directory):
 ```sh
 yarn test
 ```
 
-Testing linting (done in `coursemology/client` directory):
+Linting (done in `coursemology/client` directory):
 ```sh
 yarn lint
+yarn lint-fix
 ```
-
 
 ## Useful Commands
 
@@ -587,7 +582,7 @@ Keeping Ruby gems updated:
 ```sh
 bundle install
 ```
-For debugging:
-```sh
+For debugging (insert anywhere in Ruby code):
+```ruby
 byebug
 ```
