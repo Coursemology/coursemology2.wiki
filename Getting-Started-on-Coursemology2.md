@@ -21,6 +21,7 @@ Go to the Microsoft app store and search Ubuntu. Install the application **Ubunt
 
 Clone the coursemology2 repository. 
 ```sh
+cd
 git clone https://github.com/Coursemology/coursemology2.git
 cd coursemology2
 ```
@@ -113,7 +114,7 @@ npm install --global yarn
 ```
 Installing more dependencies for client application
 ```sh
-cd client && yarn; cd -
+cd ~/coursemology2/client && yarn; cd -
 ```
 
 ### 6. For pg gem to work
@@ -125,6 +126,7 @@ sudo apt install libpq-dev
 ### 7. Install Ruby dependencies
 
 ```sh
+cd ~/coursemology2
 gem install bundler:2.2.22
 bundle config set --local without 'ci:production'
 bundle install
@@ -186,6 +188,7 @@ CREATE DATABASE benleong WITH OWNER benleong;
 ### 10. Create and seed the database
 
 ```sh
+cd ~/coursemology
 bundle exec rake db:setup
 bundle exec rake coursemology:seed
 RAILS_ENV=test bundle exec rake db:setup
@@ -194,6 +197,7 @@ RAILS_ENV=test bundle exec rake db:setup
 ### 11. Installing foreman and running the app
 
 ```sh
+cd ~/coursemology2
 gem install foreman
 foreman start
 ```
