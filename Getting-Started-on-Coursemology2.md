@@ -60,17 +60,17 @@ echo 'export PATH="$HOME/.rbenv/plugins/ruby-build/bin:$PATH"' >> ~/.bashrc
 exec $SHELL
 ```
 
-Then we install Ruby version 3.0.3
+Then we install Ruby version 3.0.4
 
 ```sh
-rbenv install 3.0.3 --verbose
+rbenv install 3.0.4 --verbose
 ```
 
 This commands will take 10-15 mins to complete. The `--verbose` flag will show what is going on so we can be sure it has not gotten stuck.
 
 Once installed, we use the next command to tell `rbenv` which version to use. We can change the `global` flag to `local` instead if you have other Ruby projects on your machine that are on different versions.
 ```sh
-rbenv global 3.0.3
+rbenv global 3.0.4
 ```
 
 ### 4. Install Node.js
@@ -290,7 +290,7 @@ git submodule update --init --recursive
 
 Now, we will cover the installations to fulfill the various system requirements.
 
-#### Ruby (>= 3.0.3)
+#### Ruby (= 3.0.4)
 
 Before we install Ruby, let us install first install Xcode. Surprisingly, Xcode will install a lot of programs needed for Ruby to work.
 
@@ -367,7 +367,7 @@ source ~/.zshrc
 Now, we can finally install Ruby! Do the following:
 
 ```bash
-rbenv install 3.0.3 --verbose
+rbenv install 3.0.4 --verbose
 ```
 
 This command will take 10-15 minutes to complete. The --verbose flag will show you what’s going on so you can be sure it hasn’t gotten stuck.
@@ -375,13 +375,13 @@ This command will take 10-15 minutes to complete. The --verbose flag will show y
 Once installed, you can tell `rbenv` which version to use. You can either set this globally via:
 
 ```bash
-rbenv global 3.0.3
+rbenv global 3.0.4
 ```
 
 Or run this command at the project root, if you have other Ruby projects on your machine that are on different versions:
 
 ```bash
-rbenv local 3.0.3
+rbenv local 3.0.4
 ```
 
 Check that everything has worked by typing `ruby -v`:
