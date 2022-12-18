@@ -98,8 +98,8 @@ curl -fsSL https://github.com/nodenv/nodenv-installer/raw/master/bin/nodenv-doct
 Install Node.js, similar to Ruby
 
 ```sh
-nodenv install 14.18.2 --verbose
-nodenv local 14.18.2
+nodenv install 16.19.0 --verbose
+nodenv local 16.19.0
 ```
 Appending the follow to your `~/.bashrc`
 ```sh
@@ -430,11 +430,11 @@ nodenv init
 
 and follow the instructions shown, or simply restart your Terminal.
 
-We will then configure the Node version at the project root. You can refer to the latest version at [this website here](https://nodejs.org/download/release/latest-v14.x/). As of the time of writing, the latest version is v14.18.2
+We will then configure the Node version at the project root. You can refer to the latest version at [this website here](https://nodejs.org/download/release/latest-v14.x/). As of the time of writing, the latest version is v16.19.0
 
 ```bash
-nodenv install 14.18.2 --verbose
-nodenv local 14.18.2
+nodenv install 16.19.0 --verbose
+nodenv local 16.19.0
 ```
 
 #### Yarn
