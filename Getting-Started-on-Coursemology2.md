@@ -430,7 +430,7 @@ nodenv init
 
 and follow the instructions shown, or simply restart your Terminal.
 
-We will then configure the Node version at the project root. You can refer to the latest version at [this website here](https://nodejs.org/download/release/latest-v14.x/). As of the time of writing, the latest version is v16.19.0
+We will then configure the Node version at the project root. You can refer to the latest version at [this website here](https://nodejs.org/download/release/latest-v16.x/). As of the time of writing, the latest version is v16.19.0
 
 ```bash
 nodenv install 16.19.0 --verbose
