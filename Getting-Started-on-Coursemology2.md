@@ -398,7 +398,7 @@ bundle config set --local without 'ci:production'
 bundle install
 ```
 
-#### Node.js (v14 LTS)
+#### Node.js (v16 LTS)
 
 Similar to Ruby, the easiest way to set up and manage multiple versions of Node is using `nodenv` (or `nvm` will work as well, but this guide will focus on the former).
 
