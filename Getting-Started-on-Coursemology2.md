@@ -127,7 +127,7 @@ sudo apt install libpq-dev
 
 ```sh
 cd ~/coursemology2
-gem install bundler:2.2.22
+gem install bundler:2.2.23
 bundle config set --local without 'ci:production'
 bundle install
 ```
