@@ -155,8 +155,6 @@ Use this command to start the cluter with the corresponding version nummber and 
 sudo pg_ctlcluster 14 main start
 ```
 
-
-
 ### 9. Add role to PSQL
 
 1. Log into psql as postgres.
@@ -202,7 +200,7 @@ gem install foreman
 foreman start
 ```
 
-### 12. Sign in on Coursemology
+### 12. Sign in to Coursemology
 
 ```
 Email: test@example.org
@@ -464,6 +462,8 @@ Once installed, you can set-up the database:
 
 ```bash
 bundle exec rake db:setup
+bundle exec rake coursemology:seed
+RAILS_ENV=test bundle exec rake db:setup
 ```
 
 #### ImageMagick or GraphicsMagick
@@ -490,6 +490,13 @@ foreman start
 ```
 
 Then visit `http://localhost:5000` for the local app!
+
+### Sign in to Coursemology
+
+```
+Email: test@example.org
+Password: Coursemology!
+```
 
 ### Possible Issues and Fixes
 
