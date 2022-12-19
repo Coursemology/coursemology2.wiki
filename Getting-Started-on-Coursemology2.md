@@ -1,6 +1,6 @@
 # Setting up dev environment
 
-This is a guide for Windows and Mac users on how to set up coursemology on your local machine so that you can contribute as well. Please install PostgreSQL (>= 9.5) before proceeding.
+This is a guide for Windows and Mac users on how to set up coursemology on your local machine so that you can contribute as well.
 
 ## Table of Contents
 1. [Windows](#Windows)
