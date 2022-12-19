@@ -307,7 +307,7 @@ The easiest way to set up Ruby is using `rbenv` (or `rvm` will work as well, but
 To install Homebrew, run the following command inside your Terminal:
 
 ```bash
-/usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
 Thereafter, install `rbenv`:
