@@ -382,12 +382,13 @@ Or run this command at the project root, if you have other Ruby projects on your
 
 ```bash
 rbenv local 3.0.4
+rbenv rehash
 ```
 
 Check that everything has worked by typing `ruby -v`:
 
 ```bash
-ruby 3.0.3pxxx (20xx-xx-xx revision xxxxx) [x86_64-darwin20]
+ruby 3.0.4pxxx (20xx-xx-xx revision xxxxx) [x86_64-darwin20]
 ```
 
 Now, let us install our dependencies:
