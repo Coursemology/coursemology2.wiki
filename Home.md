@@ -19,12 +19,18 @@ We adopt a [_pull request model_](https://www.atlassian.com/git/tutorials/compar
 To make pull requests easier to review, it is a good idea to resolve some of the common issues / conventions before you submit the pull request.
 
 ### Write Tests and Prevent Regressions
- - Tests must be written for all new code. This will minimise regressions and ensure better code structure. 
- - Unit Tests are written for reusable React Components - run `yarn jest` within the `client` folder to run these tests.
- - Otherwise, all other tests (Models, Controller, Views, Feature or Integration tests) are written in rspec with capybara. You will need Chrome headless to run the test suite. There are two ways to run these tests (ensure that you have built the react elements with yarn): 
+- Tests must be written for all new code. This will minimise regressions and ensure better code structure. 
+- Unit Tests are written for reusable React Components - run `yarn jest` within the `client` folder to run these tests.
+- Rails tests (Models, Controller, and Views) are written in RSpec.
+- As of [#6287](https://github.com/Coursemology/coursemology2/pull/6287), new end-to-end tests are written with Playwright in `tests/tests`. To run these tests, in `tests/`,
+  - Install Playwright dependencies with `yarn prepare`.
+  - Run the tests with `yarn test`.
+- Legacy end-to-end tests in `spec/features` written in RSpec and Capybara should only be modified for bug fixes or extensions.
+You will need Chrome headless to run the test suite. There are two ways to run these tests (ensure that you have built the react elements with yarn): 
    - `bundle exec rspec` - To run entire test suite
    - `bundle exec rake parallel:spec[x]`, where x is the number of cores - To run test suite in parallel (recommended and much faster)
  - More details can be found in the ['Contributing on ____' pages](https://github.com/Coursemology/coursemology2/wiki#contributing-guides-and-conventions)
+
 
 ### Code Style
  - Code styles are predefined in the RubyMine/IntelliJ project files. Also, the [Rails Community Style Guide](https://github.com/bbatsov/ruby-style-guide) covers majority of the styles that we use.
