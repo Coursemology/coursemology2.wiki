@@ -192,13 +192,21 @@ bundle exec rake coursemology:seed
 RAILS_ENV=test bundle exec rake db:setup
 ```
 
-### 11. Installing foreman and running the app
-
-```sh
-cd ~/coursemology2
-gem install foreman
-foreman start
+### 11. Access the Coursemology App
+To access the App after having done setting up everything above, you need to run the following command
 ```
+host lvh.me
+```
+on your terminal to bind `127.0.0.1` to `lvh.me`. Afterwards, you need to run 2 separate processes using 2 different terminals, each to run the Frontend and Backend, respectively. On the terminal that's supposed for the Frontend one, run the following command
+```
+yarn build:development
+```
+and on the terminal that's supposed for the Backend one, run the following command
+```
+bundle exec rails s -p 5000
+```
+
+Then, you can access the App by visiting `http://lvh.me:8080`
 
 ### 12. Sign in to Coursemology
 
@@ -482,14 +490,20 @@ brew install ghostscript
 
 ### Launch the App
 
-We will run the app using `foreman`
-
-```bash
-gem install foreman
-foreman start
+To access the App after having done setting up everything above, you need to run the following command
+```
+host lvh.me
+```
+on your terminal to bind `127.0.0.1` to `lvh.me`. Afterwards, you need to run 2 separate processes using 2 different terminals, each to run the Frontend and Backend, respectively. On the terminal that's supposed for the Frontend one, run the following command
+```
+yarn build:development
+```
+and on the terminal that's supposed for the Backend one, run the following command
+```
+bundle exec rails s -p 5000
 ```
 
-Then visit `http://localhost:5000` for the local app!
+Then, you can access the App by visiting `http://lvh.me:8080`
 
 ### Sign in to Coursemology
 
