@@ -560,7 +560,7 @@ PORT=3000 foreman start
 ```
 
 #### Failure to create the database
-Sometimes while you tried to run either `bundle exec rake db:create` or `bundle exec rake db:setup`, the error occurs that basically mentions the database "postgres" does not exists. Referring to this link, basically there are 2 approaches that you might consider attempting. The first one is to create the postgres db manually by using the following command
+Sometimes while you tried to run either `bundle exec rake db:create` or `bundle exec rake db:setup`, the error occurs that basically mentions the database "postgres" does not exists. Referring to [this link](https://stackoverflow.com/questions/10860288/fatal-database-postgres-does-not-exist/10861022#10861022), basically there are 2 approaches that you might consider attempting. The first one is to create the postgres db manually (which is more recommended) by using the following command
 
 ```
 createdb postgres
