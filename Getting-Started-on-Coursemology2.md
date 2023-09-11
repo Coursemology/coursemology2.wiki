@@ -573,7 +573,7 @@ psql
 ```
 Then, the interactive command will appear, and then you need to type the following
 ```
-<username>=# CREATE DATABASE coursemology; CREATE DATABASE coursemology_test
+<username>=# CREATE DATABASE coursemology; CREATE DATABASE coursemology_test;
 ```
 
 ## Regressions
