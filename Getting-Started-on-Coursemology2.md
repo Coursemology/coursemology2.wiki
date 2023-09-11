@@ -559,6 +559,22 @@ Control Center on macOS Monterey is, by default, listening to port 5000 for the 
 PORT=3000 foreman start
 ```
 
+#### Failure to create the database
+Sometimes while you tried to run either `bundle exec rake db:create` or `bundle exec rake db:setup`, the error occurs that basically mentions the database "postgres" does not exists. Referring to this link, basically there are 2 approaches that you might consider attempting. The first one is to create the postgres db manually by using the following command
+
+```
+createdb postgres
+```
+
+And the second one is to create the database `coursemology` and `coursemology_test` through `psql`, as follows
+
+```
+psql
+```
+Then, the interactive command will appear, and then you need to type the following
+```
+<username>=# CREATE DATABASE coursemology; CREATE DATABASE coursemology_test
+```
 
 ## Regressions
 
