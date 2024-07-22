@@ -60,17 +60,17 @@ echo 'export PATH="$HOME/.rbenv/plugins/ruby-build/bin:$PATH"' >> ~/.bashrc
 exec $SHELL
 ```
 
-Then we install Ruby version 3.0.6
+Then we install Ruby version 3.1.4
 
 ```sh
-rbenv install 3.0.6 --verbose
+rbenv install 3.1.4 --verbose
 ```
 
 This commands will take 10-15 mins to complete. The `--verbose` flag will show what is going on so we can be sure it has not gotten stuck.
 
 Once installed, we use the next command to tell `rbenv` which version to use. We can change the `global` flag to `local` instead if you have other Ruby projects on your machine that are on different versions.
 ```sh
-rbenv global 3.0.6
+rbenv global 3.1.4
 ```
 
 ### 4. Install Node.js
@@ -127,7 +127,7 @@ sudo apt install libpq-dev
 
 ```sh
 cd ~/coursemology2
-gem install bundler:2.2.23
+gem install bundler:2.5.9
 bundle config set --local without 'ci:production'
 bundle install
 ```
@@ -149,10 +149,10 @@ Use this command to check the status of your PSQL clusters.
 pg_lsclusters
 ```
 
-Use this command to start the cluter with the corresponding version nummber and name.
+Use this command to start the cluster with the corresponding version nummber and name.
 
 ```sh
-sudo pg_ctlcluster 14 main start
+sudo pg_ctlcluster 16 main start
 ```
 
 ### 9. Add role to PSQL
@@ -381,13 +381,13 @@ This command will take 10-15 minutes to complete. The --verbose flag will show y
 Once installed, you can tell `rbenv` which version to use. You can either set this globally via:
 
 ```bash
-rbenv global 3.0.6
+rbenv global 3.1.4
 ```
 
 Or run this command at the project root, if you have other Ruby projects on your machine that are on different versions:
 
 ```bash
-rbenv local 3.0.4
+rbenv local 3.1.4
 rbenv rehash
 ```
 
@@ -400,7 +400,7 @@ ruby 3.0.4pxxx (20xx-xx-xx revision xxxxx) [x86_64-darwin20]
 Now, let us install our dependencies:
 
 ```bash
-gem install bundler:2.2.22
+gem install bundler:2.5.9
 bundle config set --local without 'ci:production'
 bundle install
 ```
@@ -460,7 +460,7 @@ Then, install the dependencies for the client application:
 cd client && yarn; cd -
 ```
 
-#### PostgreSQL (>= 9.5)
+#### PostgreSQL (>= 16)
 
 To get started with PostgreSQL, the easiest way is to download [Postgres.app](https://postgresapp.com/downloads.html), which will help you set up everything you need.
 
@@ -618,7 +618,7 @@ yarn lint-fix
 For startup:
 ```sh
 sudo service docker start
-sudo pg_ctlcluster 14 main start
+sudo pg_ctlcluster 16 main start
 ```
 Keeping Ruby gems updated:
 ```sh
