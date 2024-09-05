@@ -666,13 +666,13 @@ yarn build:test
 Testing rails (Parallel -- much faster):
 
 ```bash
-bundle exec rake parallel:spec
+RAILS_ENV=test bundle exec rake parallel:spec
 ```
 
 Running rails test on specific file:
 
 ```bash
-bundle exec rspec ./path/to/spec/file
+RAILS_ENV=test bundle exec rspec `path to file`
 ```
 
 Testing frontend (done in `coursemology/client` directory):
