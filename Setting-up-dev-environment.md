@@ -98,17 +98,17 @@ echo 'export PATH="$HOME/.rbenv/plugins/ruby-build/bin:$PATH"' >> ~/.bashrc
 exec $SHELL
 ```
 
-Then we install Ruby version 3.1.4
+Then we install Ruby version 3.3.5
 
 ```sh
-rbenv install 3.1.4 --verbose
+rbenv install 3.3.5 --verbose
 ```
 
 This commands will take 10-15 mins to complete. The `--verbose` flag will show what is going on so we can be sure it has not gotten stuck.
 
 Once installed, we use the next command to tell `rbenv` which version to use. We can change the `global` flag to `local` instead if you have other Ruby projects on your machine that are on different versions.
 ```sh
-rbenv global 3.1.4
+rbenv global 3.3.5
 ```
 
 ### 4. Install Node.js
@@ -384,7 +384,7 @@ writing ~/.profile: now configured for rbenv.
 Now, we can finally install Ruby! Do the following:
 
 ```bash
-rbenv install 3.1.4 --verbose
+rbenv install 3.3.5 --verbose
 ```
 
 This command will take 10-15 minutes to complete. The `--verbose` flag will show you what’s going on so you can be sure it hasn’t gotten stuck.
@@ -392,13 +392,13 @@ This command will take 10-15 minutes to complete. The `--verbose` flag will show
 Once installed, you can tell `rbenv` which version to use. You can either set this globally via:
 
 ```bash
-rbenv global 3.1.4
+rbenv global 3.3.5
 ```
 
 Or locally (run this command at the project root):
 
 ```bash
-rbenv local 3.1.4
+rbenv local 3.3.5
 rbenv rehash
 ```
 
@@ -411,7 +411,7 @@ rbenv rehash
 Check that everything has worked by typing `ruby -v`. The version should look something like this:
 
 ```bash
-ruby 3.1.4p223 (2023-03-30 revision 957bb7cb81) [arm64-darwin23]
+ruby 3.3.5 (2024-09-03 revision ef084cc8f4) [arm64-darwin24]
 ```
 
 #### Gems
