@@ -453,7 +453,7 @@ brew install nodenv
   <strong>ℹ️ Note:</strong> If you need to add it to path please do so as well.
 </div>
 
-We will then configure the Node version at the project root. You can refer to the latest version at [this website here](https://nodejs.org/download/release/latest-v18.x/). As of the time of writing, the latest version is v18.12.1
+We will then configure the Node version at the project root. You can refer to the latest version at [this website here](https://nodejs.org/download/release/latest-v22.x/). As of the time of writing, the latest version is v22.15.0
 
 ```bash
 nodenv install 22.15.0 --verbose
