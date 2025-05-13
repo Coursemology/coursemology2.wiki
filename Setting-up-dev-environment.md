@@ -28,7 +28,7 @@ This is a guide for Windows and Mac users on how to set up coursemology on your 
       - [Homebrew](#homebrew)
       - [Ruby (= 3.1.4)](#ruby--314)
       - [Gems](#gems)
-      - [Node.js (v18 LTS)](#nodejs-v18-lts)
+      - [Node.js (v22 LTS)](#nodejs-v22-lts)
       - [Yarn](#yarn)
       - [ImageMagick or GraphicsMagick](#imagemagick-or-graphicsmagick)
       - [Docker](#docker)
@@ -318,7 +318,7 @@ sudo apt-get install imagemagick
 ## Mac
 
 This is a guide for Mac users on how to set up coursemology on your local machine.
-Last updated: 5/8/24
+Last updated: 13/5/25
 
 ### Clone and update the repository
 
@@ -356,7 +356,7 @@ Homebrew is a package manager for macOS. To install it, run the following comman
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
-#### Ruby (= 3.1.4)
+#### Ruby (= 3.3.5)
 
 The easiest way to set up Ruby is using `rbenv` (or `rvm` will work as well, but this guide will focus on the former).
 
@@ -414,6 +414,20 @@ Check that everything has worked by typing `ruby -v`. The version should look so
 ruby 3.3.5 (2024-09-03 revision ef084cc8f4) [arm64-darwin24]
 ```
 
+#### ImageMagick or GraphicsMagick
+
+We need to set up ImageMagick or GraphicsMagick. It's generally easier to set up ImageMagick, so we will go ahead with that:
+
+```bash
+brew install imagemagick
+```
+
+As ImageMagick depends on Ghostscript fonts, we will also install that:
+
+```bash
+brew install ghostscript
+```
+
 #### Gems
 
 Install the bundler gem and use it to install the other gems (specified in the `Gemfile`):
@@ -424,7 +438,7 @@ bundle config set --local without 'ci:production'
 bundle install
 ```
 
-#### Node.js (v18 LTS)
+#### Node.js (v22 LTS)
 
 Similar to Ruby, the easiest way to set up and manage multiple versions of Node is using `nodenv` (or `nvm` will work as well, but this guide will focus on the former).
 
@@ -442,8 +456,10 @@ brew install nodenv
 We will then configure the Node version at the project root. You can refer to the latest version at [this website here](https://nodejs.org/download/release/latest-v18.x/). As of the time of writing, the latest version is v18.12.1
 
 ```bash
-nodenv install 18.12.1 --verbose
-nodenv local 18.12.1
+nodenv install 22.15.0 --verbose
+nodenv local 22.15.0
+nodenv init
+nodenv rehash
 ```
 
 #### Yarn
@@ -458,20 +474,6 @@ Then, install the dependencies for the client application:
 
 ```bash
 cd client && yarn; cd -
-```
-
-#### ImageMagick or GraphicsMagick
-
-Finally, we just need to set up ImageMagick or GraphicsMagick. It's generally easier to set up ImageMagick, so we will go ahead with that:
-
-```bash
-brew install imagemagick
-```
-
-As ImageMagick depends on Ghostscript fonts, we will also install that:
-
-```bash
-brew install ghostscript
 ```
 
 #### Docker
@@ -549,7 +551,7 @@ cp env .env
 
 <!-- Note Box -->
 <div style="border-left: 4px solid #ffa502; padding: 10px; margin: 10px 0; background-color: #fffaf3; border-radius: 5px; color: #333;">
-  <strong>ℹ️ Note:</strong> The <code>client</code> env requires and extra <code>GOOGLE_RECAPTCHA_SITE_KEY</code> as well. Look for a system admin to help with this.
+  <strong>ℹ️ Note:</strong> You may need to add specific API keys (such as the <a href="https://developers.google.com/recaptcha/docs/faq#id-like-to-run-automated-tests-with-recaptcha-what-should-i-do" target="_blank" rel="noopener noreferrer">GOOGLE_RECAPTCHA_SITE_KEY</a>) to the .env files for testing specific features.
 </div>
 
 Run the setup again, and we should not get any errors this time:
@@ -559,6 +561,11 @@ bundle exec rake db:setup
 bundle exec rake coursemology:seed
 RAILS_ENV=test bundle exec rake db:setup
 ```
+
+<!-- Note Box -->
+<div style="border-left: 4px solid #ffa502; padding: 10px; margin: 10px 0; background-color: #fffaf3; border-radius: 5px; color: #333;">
+  <strong>ℹ️ Note:</strong> If running <code>bundle exec rake coursemology:seed</code> results in a <code>Validation failed: Password can't be blank</code> error, temporarily add <code>config.x.default_user_password</code> to <code>application.rb</code> to set a default password during seeding.
+</div>
 
 #### Launch the App
 
@@ -588,6 +595,15 @@ Then, you can access the App by visiting `http://lvh.me:8080`
 Email: test@example.org
 Password: Coursemology!
 ```
+
+<!-- Note Box -->
+<div style="border-left: 4px solid #ffa502; padding: 10px; margin: 10px 0; background-color: #fffaf3; border-radius: 5px; color: #333;">
+  <strong>ℹ️ Note:</strong> If you encounter a redirect error, check the <code>Valid Redirect URIs</code> field in the Keycloak coursemology realm’s frontend client settings. 
+  If it is set to <code>https://localhost:3000/*</code>, change it to <code>http://localhost:8080/*</code>. 
+  Refer to the configuration file at <code>authentication/import/coursemology_realm.json</code> for the correct values.
+</div>
+
+
 
 ### Possible Issues and Fixes
 
