@@ -32,6 +32,7 @@ This is a guide for Windows and Mac users on how to set up coursemology on your 
       - [Yarn](#yarn)
       - [ImageMagick or GraphicsMagick](#imagemagick-or-graphicsmagick)
       - [Docker](#docker)
+      - [Redis](#redis)
     - [Database and Authentication](#database-and-authentication)
       - [PostgreSQL (\>= 16)](#postgresql--16)
       - [Keycloak](#keycloak)
@@ -318,7 +319,7 @@ sudo apt-get install imagemagick
 ## Mac
 
 This is a guide for Mac users on how to set up coursemology on your local machine.
-Last updated: 13/5/25
+Last updated: 15/5/25
 
 ### Clone and update the repository
 
@@ -479,6 +480,10 @@ cd client && yarn; cd -
 #### Docker
 
 Docker is a platform for developing, shipping, and running applications. You can install it from the [official website](https://docs.docker.com/docker-for-mac/install/).
+
+#### Redis
+
+You can install it from the [official website](https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/homebrew/).
 
 ### Database and Authentication
 
