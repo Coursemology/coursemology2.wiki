@@ -26,7 +26,7 @@ This is a guide for Windows and Mac users on how to set up coursemology on your 
     - [System Requirements](#system-requirements)
       - [Xcode](#xcode)
       - [Homebrew](#homebrew)
-      - [Ruby (= 3.1.4)](#ruby--314)
+      - [Ruby (= 3.3.5)](#ruby--335)
       - [Gems](#gems)
       - [Node.js (v22 LTS)](#nodejs-v22-lts)
       - [Yarn](#yarn)
